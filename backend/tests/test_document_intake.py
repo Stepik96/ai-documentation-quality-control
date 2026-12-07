@@ -87,4 +87,5 @@ class DocumentIntakeTest(TestCase):
 
     def test_rejects_oversized_request(self):
         response = self.upload(b"x" * MAX_REQUEST_BYTES, "oversized.docx")
+        self.addCleanup(response.request.input_stream.close)
         self.assert_rejection(response, 413, "FILE_TOO_LARGE")

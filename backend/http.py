@@ -1,40 +1,70 @@
 from concurrent.futures import ThreadPoolExecutor
+from os import environ
+from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, session
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
-from backend.core.process_check import ProcessCheck
+from backend.core.process_check import DocumentAnalyzer, ProcessCheck
 from backend.core.submit_check import (
+    DuplicateRequest,
     InvalidDocument,
     SubmitCheck,
     UnsupportedFileFormat,
 )
 from backend.domain.check import CheckStatus, DocumentProfile, SubmittedDocument
+from backend.domain.profiles import PROFILES
 from backend.infrastructure.check_repository import InMemoryCheckRepository
 from backend.infrastructure.docx import DocxInspector
 from backend.infrastructure.docx_analyzer import DocxAnalyzer
+from backend.infrastructure.docx_correction import CorrectingAnalyzer
+from backend.infrastructure.sqlite_store import SQLiteStore
+from backend.service import configure_service, error_response
 
 MAX_REQUEST_BYTES = 10 * 1024 * 1024
 CHECK_FAILED_MESSAGE = "Не удалось проверить документ. Попробуйте ещё раз."
 
 
-def error_response(status: int, code: str, message: str):
-    return jsonify(error={"code": code, "message": message}), status
-
-
-def create_app(submit_check: SubmitCheck | None = None) -> Flask:
+def create_app(
+    submit_check: SubmitCheck | None = None, *, analyzer: DocumentAnalyzer | None = None,
+) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
     process = None
+    persistent = None
     if submit_check is None:
-        store = InMemoryCheckRepository()
-        submit_check = SubmitCheck(DocxInspector(), store)
-        process = ProcessCheck(store, DocxAnalyzer())
-        executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="docx-check")
+        analyzer = analyzer or DocxAnalyzer()
+        database = environ.get("DOCCHECK_DB")
+        if database:
+            secret = environ.get("DOCCHECK_SECRET_KEY", "")
+            if len(secret) < 32:
+                raise ValueError("DOCCHECK_SECRET_KEY must contain at least 32 characters")
+            days = int(environ.get("DOCCHECK_RETENTION_DAYS", "30"))
+            if not 1 <= days <= 365:
+                raise ValueError("DOCCHECK_RETENTION_DAYS must be between 1 and 365")
+            app.config.update(SECRET_KEY=secret,
+                              SESSION_COOKIE_SECURE=environ.get("DOCCHECK_COOKIE_SECURE", "1") == "1")
+            if public_origin := environ.get("DOCCHECK_PUBLIC_ORIGIN"):
+                app.config["PUBLIC_ORIGIN"] = public_origin.rstrip("/")
+            persistent = SQLiteStore(Path(database), days * 86400)
+            if environ.get("DOCCHECK_ENABLE_R02_CORRECTION") == "1":
+                analyzer = CorrectingAnalyzer(analyzer)
+            configure_service(app, persistent, analyzer)
+            submit_check = SubmitCheck(DocxInspector(), persistent)
+        else:
+            store = InMemoryCheckRepository()
+            submit_check = SubmitCheck(DocxInspector(), store)
+            process = ProcessCheck(store, analyzer)
+            executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="docx-check")
+
+        def get_check(check_id):
+            if persistent is not None:
+                return persistent.get_owned(check_id, session["owner"])
+            return store.get(check_id)
 
         @app.get("/api/v1/checks/<check_id>")
         def status(check_id):
-            check = store.get(check_id)
+            check = get_check(check_id)
             if check is None:
                 return error_response(404, "CHECK_NOT_FOUND", "Проверка не найдена.")
             payload = {"checkId": check.id, "status": check.status.value}
@@ -44,7 +74,7 @@ def create_app(submit_check: SubmitCheck | None = None) -> Flask:
 
         @app.get("/api/v1/checks/<check_id>/result")
         def report(check_id):
-            check = store.get(check_id)
+            check = get_check(check_id)
             if check is None:
                 return error_response(404, "CHECK_NOT_FOUND", "Проверка не найдена.")
             if check.status == CheckStatus.FAILED:
@@ -67,11 +97,39 @@ def create_app(submit_check: SubmitCheck | None = None) -> Flask:
                 checkId=check.id,
                 profile=check.document.profile.value,
                 rulesVersion=result.rules_version,
+                modelVersion=result.model_version,
+                parserVersion=result.parser_version,
+                correction={
+                    "available": bool(result.correction_changes),
+                    "ruleId": "R02" if result.correction_changes else None,
+                    "changedRuns": len(result.correction_changes),
+                    "changes": [
+                        {"location": change.location, "previousPoints": change.previous_half_points / 2,
+                         "currentPoints": change.current_half_points / 2}
+                        for change in result.correction_changes
+                    ],
+                    "failed": result.correction_failed,
+                },
                 completeness="partial" if result.unchecked else "complete",
                 summary={"findingCount": len(findings)},
                 findings=findings,
                 unchecked=list(result.unchecked),
             )
+
+    @app.get("/health")
+    def health():
+        if persistent is not None:
+            with persistent.connection() as db:
+                db.execute("SELECT 1 FROM checks LIMIT 1")
+        return jsonify(status="ok")
+
+    @app.get("/api/v1/profiles")
+    def profiles():
+        return jsonify(profiles=[
+            {"id": key.value, "label": value.label, "status": value.status,
+             "rulesVersion": value.rules_version, "ruleIds": list(value.rule_ids)}
+            for key, value in PROFILES.items()
+        ])
 
     @app.errorhandler(BadRequest)
     def bad_request(_error):
@@ -93,6 +151,9 @@ def create_app(submit_check: SubmitCheck | None = None) -> Flask:
         (upload,) = files
         if not upload.filename:
             return error_response(400, "FILE_REQUIRED", "Выберите документ для загрузки.")
+        filename = upload.filename.replace("\\", "/").rsplit("/", 1)[-1]
+        if not filename or len(filename) > 255 or any(ord(char) < 32 or ord(char) == 127 for char in filename):
+            return error_response(400, "INVALID_FILENAME", "Имя документа некорректно.")
 
         try:
             profile = DocumentProfile(request.form.get("profile", DocumentProfile.HEADING_DEMO))
@@ -100,14 +161,31 @@ def create_app(submit_check: SubmitCheck | None = None) -> Flask:
             return error_response(400, "INVALID_PROFILE", "Выберите поддерживаемый тип документа.")
 
         try:
-            check = submit_check.execute(SubmittedDocument(upload.filename, upload.read(), profile))
+            document = SubmittedDocument(filename, upload.read(), profile)
+            if persistent is None:
+                check = submit_check.execute(document)
+            else:
+                request_key = request.headers.get("Idempotency-Key")
+                if request_key is not None and (
+                    not 1 <= len(request_key) <= 128 or not all(33 <= ord(char) <= 126 for char in request_key)
+                ):
+                    return error_response(400, "INVALID_REQUEST_KEY", "Некорректный ключ запроса.")
+                check = submit_check.execute(document, session["owner"], request_key)
         except UnsupportedFileFormat:
             return error_response(415, "UNSUPPORTED_FILE_FORMAT", "Выберите файл в формате DOCX.")
         except InvalidDocument:
             return error_response(422, "INVALID_DOCUMENT", "Выберите неповреждённый файл DOCX без защиты паролем.")
+        except DuplicateRequest:
+            return error_response(409, "REQUEST_KEY_REUSED", "Этот ключ уже использован для другой загрузки.")
 
         if process is not None:
             executor.submit(process.execute, check)
-        return jsonify(checkId=check.id, status=check.status.value), 202
+        return jsonify(checkId=check.id, status=CheckStatus.QUEUED.value), 202
 
     return app
+
+
+def create_service_app() -> Flask:
+    if not environ.get("DOCCHECK_DB"):
+        raise ValueError("DOCCHECK_DB must be configured for the authenticated service")
+    return create_app()

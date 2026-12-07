@@ -8,7 +8,11 @@ class DocumentInspector(Protocol):
 
 
 class CheckRepository(Protocol):
-    def add(self, check: Check) -> None: ...
+    def add(self, check: Check) -> Check | None: ...
+
+
+class DuplicateRequest(ValueError):
+    pass
 
 
 class UnsupportedFileFormat(ValueError):
@@ -24,12 +28,11 @@ class SubmitCheck:
         self._inspector = inspector
         self._repository = repository
 
-    def execute(self, document: SubmittedDocument) -> Check:
+    def execute(self, document: SubmittedDocument, owner: str = "", request_key: str | None = None) -> Check:
         if not document.filename.lower().endswith(".docx"):
             raise UnsupportedFileFormat
         if not self._inspector.is_valid(document.content):
             raise InvalidDocument
 
-        check = Check(document)
-        self._repository.add(check)
-        return check
+        check = Check(document, owner=owner, request_key=request_key)
+        return self._repository.add(check) or check

@@ -23,9 +23,13 @@ class ProcessCheck:
     def execute(self, check: Check) -> None:
         processing = check.start()
         self._store.update(processing)
-        try:
-            result = self._analyzer.analyze(processing.document)
-        except Exception:
-            logger.warning("Could not analyze check %s", check.id)
-            result = None
-        self._store.update(processing.finish(result))
+        self._store.update(analyze_check(self._analyzer, processing))
+
+
+def analyze_check(analyzer: DocumentAnalyzer, processing: Check) -> Check:
+    try:
+        result = analyzer.analyze(processing.document)
+    except Exception:
+        logger.warning("Could not analyze check %s", processing.id)
+        result = None
+    return processing.finish(result)

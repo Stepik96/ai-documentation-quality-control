@@ -1,4 +1,6 @@
 from dataclasses import dataclass, field, replace
+from hashlib import sha256
+from time import time
 from enum import StrEnum
 from uuid import uuid4
 
@@ -21,10 +23,22 @@ class Finding:
 
 
 @dataclass(frozen=True, slots=True)
+class CorrectionChange:
+    location: str
+    previous_half_points: int
+    current_half_points: int
+
+
+@dataclass(frozen=True, slots=True)
 class CheckResult:
     rules_version: str
     findings: tuple[Finding, ...]
     unchecked: tuple[str, ...] = ()
+    model_version: str | None = None
+    parser_version: str | None = None
+    corrected_docx: bytes | None = field(default=None, repr=False)
+    correction_changes: tuple[CorrectionChange, ...] = ()
+    correction_failed: bool = False
 
 
 class DocumentProfile(StrEnum):
@@ -46,6 +60,13 @@ class Check:
     id: str = field(default_factory=lambda: f"chk_{uuid4().hex}")
     status: CheckStatus = CheckStatus.QUEUED
     result: CheckResult | None = None
+    owner: str = ""
+    created_at: float = field(default_factory=time)
+    request_key: str | None = None
+
+    @property
+    def source_hash(self) -> str:
+        return sha256(self.document.content).hexdigest()
 
     def start(self) -> "Check":
         if self.status != CheckStatus.QUEUED:

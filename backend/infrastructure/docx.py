@@ -8,6 +8,8 @@ from defusedxml.common import DefusedXmlException
 
 CONTENT_TYPES = "[Content_Types].xml"
 CONTENT_TYPES_LIMIT = 256 * 1024
+MAX_UNPACKED_BYTES = 64 * 1024 * 1024
+MAX_PARTS = 4096
 TYPES_NS = "{http://schemas.openxmlformats.org/package/2006/content-types}"
 MAIN_DOCUMENT = "word/document.xml"
 DOCX_CONTENT_TYPE = (
@@ -21,7 +23,16 @@ class DocxInspector:
             with ZipFile(BytesIO(content)) as package:
                 package.getinfo("_rels/.rels")
                 package.getinfo(MAIN_DOCUMENT)
-                if any(part.flag_bits & 1 for part in package.infolist()):
+                parts = package.infolist()
+                names = {part.filename.casefold() for part in parts}
+                if (len(parts) > MAX_PARTS or len(names) != len(parts)
+                        or sum(part.file_size for part in parts) > MAX_UNPACKED_BYTES):
+                    return False
+                if any(part.flag_bits & 1 or part.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
+                       for part in parts):
+                    return False
+                if any(name.endswith("/vbaproject.bin") or name.startswith("word/activex/")
+                       for name in names):
                     return False
 
                 # Check the bounded manifest without extracting or parsing document text.
