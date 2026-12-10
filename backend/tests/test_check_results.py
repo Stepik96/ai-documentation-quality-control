@@ -87,6 +87,22 @@ class CheckResultsTest(TestCase):
                 self.assertEqual(status["status"], "completed")
                 self.assertEqual([item["ruleId"] for item in result.json["findings"]], expected)
 
+    def test_findings_point_at_document_blocks(self):
+        _, technical = self.check_document(
+            "technical.docx", tech_spec(size=12, referenced=False), "tech-spec",
+        )
+        _, guide = self.check_document("guide.docx", user_guide(fully_bold=False), "user-guide")
+        for result, expected_prefix in ((technical, "t"), (guide, "p")):
+            body = result.json
+            anchors = []
+            for block in body["document"]["blocks"]:
+                anchors.append(block["id"])
+                anchors.extend(cell["id"] for row in block["rows"] for cell in row)
+            self.assertGreater(len(body["document"]["blocks"]), 0)
+            for finding in body["findings"]:
+                self.assertIn(finding["blockId"], anchors)
+                self.assertTrue(finding["blockId"].startswith(expected_prefix))
+
     def test_rejects_unknown_profile(self):
         response = self.client.post(CHECKS_URL, data={
             "file": (BytesIO(sample_docx()), "sample.docx"),

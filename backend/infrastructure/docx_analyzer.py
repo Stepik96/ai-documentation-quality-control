@@ -1,8 +1,10 @@
+from dataclasses import replace
 from io import BytesIO
 
 from docx import Document, __version__
 from docx.table import Table
 
+from backend.adapters.docx_view import project_document
 from backend.domain.check import CheckResult, DocumentProfile, SubmittedDocument
 from backend.domain.heading_rule import MISSING_HEADING, is_level_one_heading
 from backend.domain.profiles import PROFILES
@@ -14,6 +16,7 @@ class DocxAnalyzer:
 
     def analyze(self, document: SubmittedDocument) -> CheckResult:
         docx = Document(BytesIO(document.content))
+        view, anchors = project_document(docx)
         version = PROFILES[document.profile].rules_version
         if document.profile == DocumentProfile.TECH_SPEC:
             blocks = list(docx.iter_inner_content())
@@ -25,12 +28,20 @@ class DocxAnalyzer:
                 tuple(size_findings + reference_findings),
                 tuple(size_unchecked + reference_unchecked),
                 parser_version=__version__,
+                document_blocks=view,
             )
         if document.profile == DocumentProfile.USER_GUIDE:
-            return CheckResult(version, tuple(check_object_bold(docx)), parser_version=__version__)
+            return CheckResult(
+                version, tuple(check_object_bold(docx, anchors)),
+                parser_version=__version__, document_blocks=view,
+            )
         has_heading = any(
             is_level_one_heading(paragraph.text, paragraph.style.name, paragraph.style.builtin)
             for paragraph in docx.paragraphs
         )
-        findings = () if has_heading else (MISSING_HEADING,)
-        return CheckResult(version, findings, parser_version=__version__)
+        if has_heading:
+            findings = ()
+        else:
+            anchor = view[0].id if view else ""
+            findings = (replace(MISSING_HEADING, block_id=anchor),)
+        return CheckResult(version, findings, parser_version=__version__, document_blocks=view)

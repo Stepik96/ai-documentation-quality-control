@@ -85,6 +85,7 @@ def create_app(
             findings = [
                 {
                     "location": finding.location,
+                    "blockId": finding.block_id,
                     "ruleId": finding.rule_id,
                     "rule": finding.rule,
                     "problem": finding.problem,
@@ -92,6 +93,21 @@ def create_app(
                     "category": finding.category,
                 }
                 for finding in result.findings
+            ]
+            document_blocks = [
+                {
+                    "id": block.id,
+                    "kind": block.kind,
+                    "role": block.role,
+                    "text": block.text,
+                    "level": block.level,
+                    "runs": [{"text": run.text, "bold": run.bold} for run in block.runs],
+                    "rows": [
+                        [{"id": cell.id, "text": cell.text} for cell in row]
+                        for row in block.rows
+                    ],
+                }
+                for block in result.document_blocks
             ]
             return jsonify(
                 checkId=check.id,
@@ -112,6 +128,7 @@ def create_app(
                 },
                 completeness="partial" if result.unchecked else "complete",
                 summary={"findingCount": len(findings)},
+                document={"blocks": document_blocks},
                 findings=findings,
                 unchecked=list(result.unchecked),
             )

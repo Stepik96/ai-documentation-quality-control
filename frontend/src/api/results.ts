@@ -1,18 +1,32 @@
 import type { DocumentProfile } from "./checks";
 
+export type DocumentBlock = {
+  id: string;
+  kind: "paragraph" | "table";
+  role: string;
+  text: string;
+  level: number;
+  runs: { text: string; bold: boolean }[];
+  rows: { id: string; text: string }[][];
+};
+
+export type CheckFinding = {
+  location: string;
+  blockId: string;
+  ruleId: string;
+  rule: string;
+  problem: string;
+  recommendation: string;
+  category: string;
+};
+
 export type CheckResult = {
   checkId: string;
   profile: DocumentProfile;
   rulesVersion: string;
   completeness: "complete" | "partial";
-  findings: {
-    location: string;
-    ruleId: string;
-    rule: string;
-    problem: string;
-    recommendation: string;
-    category: string;
-  }[];
+  document: { blocks: DocumentBlock[] };
+  findings: CheckFinding[];
   unchecked: string[];
 };
 

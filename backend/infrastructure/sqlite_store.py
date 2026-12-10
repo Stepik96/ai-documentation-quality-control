@@ -7,7 +7,21 @@ from time import time
 from uuid import uuid4
 
 from backend.core.submit_check import DuplicateRequest
-from backend.domain.check import Check, CheckResult, CheckStatus, CorrectionChange, DocumentProfile, Finding, SubmittedDocument
+from backend.domain.check import (
+    Check, CheckResult, CheckStatus, CorrectionChange, DocumentBlock, DocumentProfile,
+    Finding, SubmittedDocument, TableCell, TextRun,
+)
+
+def _decode_block(item):
+    return DocumentBlock(
+        item["id"], item["kind"], item["role"], item.get("text", ""), item.get("level", 0),
+        tuple(TextRun(run["text"], run.get("bold", False)) for run in item.get("runs", ())),
+        tuple(
+            tuple(TableCell(cell["id"], cell.get("text", "")) for cell in row)
+            for row in item.get("rows", ())
+        ),
+    )
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS checks (
@@ -95,6 +109,7 @@ class SQLiteStore:
                 tuple(data["unchecked"]), data.get("model_version"), data.get("parser_version"),
                 correction_changes=tuple(CorrectionChange(**item) for item in data.get("correction_changes", ())),
                 correction_failed=data.get("correction_failed", False),
+                document_blocks=tuple(_decode_block(item) for item in data.get("document_blocks", ())),
             )
         return Check(
             SubmittedDocument(row["filename"], row["source"], DocumentProfile(row["profile"])),

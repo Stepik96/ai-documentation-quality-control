@@ -5,6 +5,7 @@ from docx.table import Table
 from docx.text.hyperlink import Hyperlink
 from docx.text.paragraph import Paragraph
 
+from backend.adapters.docx_view import cell_id, table_id
 from backend.domain.style_rules import (
     SYSTEM_OBJECTS,
     TABLE_FONT_HALF_POINTS,
@@ -79,7 +80,9 @@ def check_table_font(document, tables):
                     unchecked.append(f"R02: не удалось определить размер части текста в позиции «{location}».")
                     sizes.remove(None)
                 for size in sorted(sizes - {TABLE_FONT_HALF_POINTS}):
-                    findings.append(table_font_finding(location, size))
+                    findings.append(table_font_finding(
+                        location, size, cell_id(table_number, row_number, column),
+                    ))
     return findings, unchecked
 
 
@@ -122,7 +125,7 @@ def check_table_references(blocks):
         if has_word_references:
             unchecked.append(f"R03: для таблицы {caption[1]} требуется проверить поля ссылок Word.")
         else:
-            findings.append(table_reference_finding(location, caption[1]))
+            findings.append(table_reference_finding(location, caption[1], table_id(table_number)))
     return findings, unchecked
 
 
@@ -137,7 +140,7 @@ def is_bold(run, paragraph, default):
     return bold
 
 
-def check_object_bold(document):
+def check_object_bold(document, anchors=None):
     default = document.styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr/w:b")
     bold_default = bool(default) and default[0].get(qn("w:val")) not in {"0", "false", "off"}
     findings = []
@@ -149,5 +152,7 @@ def check_object_bold(document):
             formatting.extend([is_bold(run, paragraph, bold_default)] * len(run.text))
         for match in OBJECT_PATTERN.finditer("".join(text)):
             if not all(formatting[match.start():match.end()]):
-                findings.append(object_bold_finding(f"Абзац {number}", match[0]))
+                findings.append(object_bold_finding(
+                    f"Абзац {number}", match[0], (anchors or {}).get(id(paragraph._p), ""),
+                ))
     return findings

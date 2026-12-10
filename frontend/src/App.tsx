@@ -31,6 +31,7 @@ import { CheckSubmissionError, uploadDocument } from "./api/checks";
 import type { DocumentProfile } from "./api/checks";
 import { waitForResult } from "./api/results";
 import type { CheckResult } from "./api/results";
+import { DocumentReview } from "./DocumentReview";
 import "./App.css";
 
 const EXAMPLE_FILE = "Пример проектной документации.docx";
@@ -350,38 +351,14 @@ function App() {
               </span>
             </div>
             {isReport && checkResult ? (
-              <div className="report-layout appear">
-                <div className="report-topline">
-                  <span className="eyebrow">Результат проверки</span>
-                  <button className="text-button" onClick={() => newCheck()}>
-                    <Plus size={15} />
-                    Новый документ
-                  </button>
-                </div>
-                <div className="report-header">
-                  <div>
-                    <h2 ref={reportHeadingRef} tabIndex={-1}>Отчёт по документу</h2>
-                    <p className="report-filename">{checkResult.fileName}</p>
-                  </div>
-                </div>
-                <p>{CHECK_PROFILES[checkResult.profile].scope} · замечаний: {checkResult.findings.length}</p>
-                {checkResult.unchecked.length > 0 && (
-                  <div className="partial-notice">
-                    <div>
-                      <strong>Частичный результат</strong>
-                      <ul>{checkResult.unchecked.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  </div>
-                )}
-                {checkResult.findings.map((finding) => (
-                  <article className="finding-detail" key={finding.ruleId}>
-                    <h3>{finding.problem}</h3>
-                    <p>{finding.category} · {finding.ruleId} · {finding.location}</p>
-                    <p>{finding.rule}</p>
-                    <p>{finding.recommendation}</p>
-                  </article>
-                ))}
-              </div>
+              <DocumentReview
+                fileName={checkResult.fileName}
+                scope={CHECK_PROFILES[checkResult.profile].scope}
+                findings={checkResult.findings}
+                blocks={checkResult.document?.blocks ?? []}
+                unchecked={checkResult.unchecked}
+                onNew={() => newCheck()}
+              />
             ) : !isReport ? (
               <div className="upload-layout appear">
                 <div className="upload-intro">

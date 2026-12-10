@@ -13,6 +13,29 @@ class CheckStatus(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class TextRun:
+    text: str
+    bold: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class TableCell:
+    id: str
+    text: str
+
+
+@dataclass(frozen=True, slots=True)
+class DocumentBlock:
+    id: str
+    kind: str
+    role: str
+    text: str
+    level: int = 0
+    runs: tuple[TextRun, ...] = ()
+    rows: tuple[tuple[TableCell, ...], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class Finding:
     location: str
     rule_id: str
@@ -20,6 +43,7 @@ class Finding:
     problem: str
     recommendation: str
     category: str = "Структура и ссылки"
+    block_id: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +63,7 @@ class CheckResult:
     corrected_docx: bytes | None = field(default=None, repr=False)
     correction_changes: tuple[CorrectionChange, ...] = ()
     correction_failed: bool = False
+    document_blocks: tuple[DocumentBlock, ...] = ()
 
 
 class DocumentProfile(StrEnum):
