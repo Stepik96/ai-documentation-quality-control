@@ -36,11 +36,12 @@ import "./App.css";
 
 const EXAMPLE_FILE = "Пример проектной документации.docx";
 const UPLOAD_TIMEOUT_MS = 30_000;
+const CHECK_TIMEOUT_MS = 150_000;
 
-const CHECK_PROFILES: Record<DocumentProfile, { label: string; scope: string }> = {
-  "heading-demo": { label: "Демо: заголовок первого уровня", scope: "Структура и ссылки · наличие заголовка первого уровня" },
-  "tech-spec": { label: "Частное техническое задание", scope: "R02 · Оформление Word; R03 · Структура и ссылки" },
-  "user-guide": { label: "Руководство пользователя", scope: "R01 · Оформление Word (названия из словаря)" },
+const CHECK_PROFILES: Record<DocumentProfile, string> = {
+  "heading-demo": "Демо: заголовок первого уровня",
+  "tech-spec": "Частное техническое задание",
+  "user-guide": "Руководство пользователя",
 };
 
 type Submission =
@@ -165,15 +166,18 @@ function App() {
     setSelectionError("");
     setDragging(false);
     let timedOut = false;
-    const timer = setTimeout(() => {
+    const abortOnTimeout = () => {
       timedOut = true;
       controller.abort();
-    }, UPLOAD_TIMEOUT_MS);
+    };
+    let timer = setTimeout(abortOnTimeout, UPLOAD_TIMEOUT_MS);
     let checkId: string | undefined;
     try {
       const accepted = await uploadDocument(file, controller.signal, fetch, profile);
       if (uploadRef.current !== controller) return;
       checkId = accepted.checkId;
+      clearTimeout(timer);
+      timer = setTimeout(abortOnTimeout, CHECK_TIMEOUT_MS);
       setSubmission({ state: "accepted", checkId, status: "queued" });
       const result = await waitForResult(checkId, controller.signal, (status) => {
         if (uploadRef.current === controller)
@@ -353,7 +357,7 @@ function App() {
             {isReport && checkResult ? (
               <DocumentReview
                 fileName={checkResult.fileName}
-                scope={CHECK_PROFILES[checkResult.profile].scope}
+                scope={CHECK_PROFILES[checkResult.profile]}
                 findings={checkResult.findings}
                 blocks={checkResult.document?.blocks ?? []}
                 unchecked={checkResult.unchecked}
@@ -504,8 +508,8 @@ function App() {
                       disabled={isSubmitting || isAccepted}
                       onChange={(event) => setProfile(event.target.value as DocumentProfile)}
                     >
-                      {Object.entries(CHECK_PROFILES).map(([value, item]) => (
-                        <option key={value} value={value}>{item.label}</option>
+                      {Object.entries(CHECK_PROFILES).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
                       ))}
                     </select>
                   </label>

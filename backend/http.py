@@ -6,6 +6,8 @@ from flask import Flask, jsonify, request, session
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from backend.core.process_check import DocumentAnalyzer, ProcessCheck
+from backend.core.rule_catalog import load_catalog
+from backend.core.semantic_analysis import CombinedAnalyzer
 from backend.core.submit_check import (
     DuplicateRequest,
     InvalidDocument,
@@ -18,6 +20,7 @@ from backend.infrastructure.check_repository import InMemoryCheckRepository
 from backend.infrastructure.docx import DocxInspector
 from backend.infrastructure.docx_analyzer import DocxAnalyzer
 from backend.infrastructure.docx_correction import CorrectingAnalyzer
+from backend.infrastructure.local_semantic import DEFAULT_MODEL, LocalSemanticService, OllamaClient
 from backend.infrastructure.sqlite_store import SQLiteStore
 from backend.service import configure_service, error_response
 
@@ -32,8 +35,23 @@ def create_app(
     app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
     process = None
     persistent = None
+    semantic_profiles: dict[DocumentProfile, frozenset[str]] = {}
+    semantic_version = None
     if submit_check is None:
-        analyzer = analyzer or DocxAnalyzer()
+        if analyzer is None:
+            docx = DocxAnalyzer()
+            analyzer = docx
+            if environ.get("DOCCHECK_ENABLE_SEMANTIC") == "1":
+                catalog = load_catalog()
+                semantic_version = catalog.version
+                semantic_profiles = {
+                    profile: frozenset(catalog.agent_rules(profile)) for profile in PROFILES
+                }
+                model = OllamaClient(environ.get("DOCCHECK_SEMANTIC_MODEL", DEFAULT_MODEL))
+                analyzer = CombinedAnalyzer(
+                    docx, docx, LocalSemanticService(catalog, model), semantic_profiles,
+                    catalog_version=semantic_version,
+                )
         database = environ.get("DOCCHECK_DB")
         if database:
             secret = environ.get("DOCCHECK_SECRET_KEY", "")
@@ -142,11 +160,15 @@ def create_app(
 
     @app.get("/api/v1/profiles")
     def profiles():
-        return jsonify(profiles=[
-            {"id": key.value, "label": value.label, "status": value.status,
-             "rulesVersion": value.rules_version, "ruleIds": list(value.rule_ids)}
-            for key, value in PROFILES.items()
-        ])
+        definitions = []
+        for key, value in PROFILES.items():
+            semantic_ids = semantic_profiles.get(key)
+            definitions.append({
+                "id": key.value, "label": value.label, "status": value.status,
+                "rulesVersion": semantic_version if semantic_ids else value.rules_version,
+                "ruleIds": [*value.rule_ids, *sorted(semantic_ids or ())],
+            })
+        return jsonify(profiles=definitions)
 
     @app.errorhandler(BadRequest)
     def bad_request(_error):

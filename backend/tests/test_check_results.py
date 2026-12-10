@@ -1,22 +1,32 @@
 from io import BytesIO
+import json
+from os import environ
 from pathlib import Path
 from time import monotonic, sleep
-from unittest import TestCase
+from unittest import TestCase, skipUnless
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from backend.http import create_app
+from backend.infrastructure.local_semantic import DEFAULT_MODEL, OllamaClient
 from backend.tests.fixtures import sample_docx
-from backend.tests.rule_fixtures import tech_spec, user_guide
+from backend.tests.rule_fixtures import SEMANTIC_EXAMPLES, semantic_example, tech_spec, user_guide
 
 FIXTURES = Path(__file__).resolve().parents[2] / "scripts" / "fixtures"
 CHECKS_URL = "/api/v1/checks"
+SEMANTIC_FINDINGS = {
+    "semantic-tone.docx": [("R06", "p1")],
+    "semantic-tautology.docx": [("R08", "p1")],
+    "semantic-neutral.docx": [],
+    "semantic-mixed.docx": [("R01", "p1"), ("R06", "p2")],
+}
 
 
 class CheckResultsTest(TestCase):
     def setUp(self):
         self.client = create_app().test_client()
 
-    def check_document(self, filename, content, profile=None):
+    def check_document(self, filename, content, profile=None, *, timeout=3):
         fields = {"file": (BytesIO(content), filename)}
         if profile is not None:
             fields["profile"] = profile
@@ -24,7 +34,7 @@ class CheckResultsTest(TestCase):
         self.assertEqual(accepted.status_code, 202)
         self.assertEqual(accepted.json["status"], "queued")
         url = f"{CHECKS_URL}/{accepted.json['checkId']}"
-        deadline = monotonic() + 3
+        deadline = monotonic() + timeout
         while monotonic() < deadline:
             status = self.client.get(url)
             self.assertEqual(status.status_code, 200)
@@ -102,6 +112,88 @@ class CheckResultsTest(TestCase):
             for finding in body["findings"]:
                 self.assertIn(finding["blockId"], anchors)
                 self.assertTrue(finding["blockId"].startswith(expected_prefix))
+
+    def check_semantic_example(self, filename, *, timeout=3):
+        source, formatting_error = SEMANTIC_EXAMPLES[filename]
+        _, response = self.check_document(
+            filename, semantic_example(source, formatting_error=formatting_error), "user-guide",
+            timeout=timeout,
+        )
+        self.assertEqual(response.status_code, 200)
+        return response.json
+
+    def assert_semantic_example(self, filename, *, timeout=3):
+        result = self.check_semantic_example(filename, timeout=timeout)
+        self.assertEqual(result["completeness"], "complete", result["unchecked"])
+        self.assertTrue(result["modelVersion"])
+        findings = [(f["ruleId"], f["blockId"]) for f in result["findings"]]
+        self.assertEqual(findings, SEMANTIC_FINDINGS[filename])
+        blocks = {block["id"]: block["text"] for block in result["document"]["blocks"]}
+        for rule_id, anchor in findings:
+            expected_text = "Планирование деятельности предприятия" if rule_id == "R01" else SEMANTIC_EXAMPLES[filename][0]
+            self.assertIn(expected_text, blocks[anchor])
+
+    def test_agent_findings_survive_upload_and_point_to_preview(self):
+        fragments = {
+            "R06": ("Нажмите", "Следует нажать"),
+            "R08": ("формирование формы", "создание формы"),
+        }
+        with patch.dict(environ, {
+            "DOCCHECK_DB": "", "DOCCHECK_ENABLE_SEMANTIC": "1", "DOCCHECK_SEMANTIC_MODEL": DEFAULT_MODEL,
+        }):
+            self.client = create_app().test_client()
+            profiles = {profile["id"]: profile for profile in self.client.get("/api/v1/profiles").json["profiles"]}
+            self.assertEqual(profiles["user-guide"]["ruleIds"], ["R01", "R06", "R08"])
+            self.assertEqual(profiles["tech-spec"]["ruleIds"], ["R02", "R03", "R06", "R08"])
+            self.assertEqual(profiles["heading-demo"]["ruleIds"], ["DOCX-HEADING-01"])
+            for filename, expected in SEMANTIC_FINDINGS.items():
+                with self.subTest(filename=filename):
+                    response = [
+                        {"rule_id": rule_id, "anchor": anchor, "quote": fragments[rule_id][0],
+                         "replacement": fragments[rule_id][1]}
+                        for rule_id, anchor in expected if rule_id in fragments
+                    ]
+                    with patch.object(OllamaClient, "request", side_effect=[
+                        {"models": [{"name": DEFAULT_MODEL, "digest": "a" * 64, "size": 1}]},
+                        {"done": True, "done_reason": "stop", "message": {"content": json.dumps(response)}},
+                    ]):
+                        self.assert_semantic_example(filename)
+
+    def test_unavailable_model_keeps_programmatic_finding_and_its_preview(self):
+        with (
+            patch.dict(environ, {"DOCCHECK_DB": "", "DOCCHECK_ENABLE_SEMANTIC": "1"}),
+            patch.object(OllamaClient, "request", side_effect=TimeoutError),
+        ):
+            self.client = create_app().test_client()
+            result = self.check_semantic_example("semantic-mixed.docx")
+        self.assertEqual(result["completeness"], "partial")
+        self.assertEqual([(f["ruleId"], f["blockId"]) for f in result["findings"]], [("R01", "p1")])
+        self.assertEqual(result["document"]["blocks"][0]["id"], "p1")
+
+    def test_disabled_agent_preserves_rules_without_model_requests(self):
+        with (
+            patch.dict(environ, {"DOCCHECK_DB": "", "DOCCHECK_ENABLE_SEMANTIC": "0"}),
+            patch.object(OllamaClient, "request") as local_request,
+        ):
+            self.client = create_app().test_client()
+            guide = self.check_semantic_example("semantic-mixed.docx")
+            _, spec = self.check_document(
+                "spec.docx", tech_spec(size=12, referenced=False), "tech-spec",
+            )
+            local_request.assert_not_called()
+        self.assertEqual(guide["completeness"], "complete")
+        self.assertEqual(spec.json["completeness"], "complete")
+        self.assertEqual([(f["ruleId"], f["blockId"]) for f in guide["findings"]], [("R01", "p1")])
+        self.assertEqual([(f["ruleId"], f["blockId"]) for f in spec.json["findings"]],
+                         [("R02", "t1-r1-c1"), ("R03", "t1")])
+
+    @skipUnless(environ.get("DOCCHECK_LIVE_SEMANTIC_TEST") == "1", "Requires running local Ollama")
+    def test_live_agent_uploads(self):
+        with patch.dict(environ, {"DOCCHECK_DB": "", "DOCCHECK_ENABLE_SEMANTIC": "1"}):
+            self.client = create_app().test_client()
+            for filename in SEMANTIC_FINDINGS:
+                with self.subTest(filename=filename):
+                    self.assert_semantic_example(filename, timeout=95)
 
     def test_rejects_unknown_profile(self):
         response = self.client.post(CHECKS_URL, data={

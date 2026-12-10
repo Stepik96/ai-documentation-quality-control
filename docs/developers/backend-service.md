@@ -88,26 +88,53 @@ Invoke-RestMethod "$api/checks/$($check.checkId)/result" -WebSession $browserSes
 
 ### Подключение смысловых проверок
 
-Сервис модели реализует `SemanticService.evaluate(SemanticRequest) -> SemanticResult`. Вход содержит профиль, версию программного набора, разрешённые ID смысловых правил и абзацы по порядку. Выход содержит версию модели, замечания и непроверенные области. Порт можно обернуть в адаптер внутреннего HTTP/gRPC сервиса после согласования протокола и контура передачи текста. Сам адаптер должен реализовать таймауты и проверку ответа.
+При `DOCCHECK_ENABLE_SEMANTIC=1` фабрика приложения подключает локальный Ollama через `CombinedAnalyzer` и `SemanticService`. R06 и R08 действуют в обоих рабочих профилях. Промпт строится по [каталогу правил](../ml/documentation-rules.md). Он получает абзацы основного тела DOCX с якорями по порядку. Встроенные изображения и их текст не передаются модели.
 
-Сборка выполняется в фабрике приложения для API и обработчика:
+Запустите Ollama с отключёнными облачными функциями. Пример для отдельного PowerShell, когда Ollama ещё не запущена.
 
-```python
-from backend.core.semantic_analysis import CombinedAnalyzer
-from backend.domain.check import DocumentProfile
-from backend.http import create_app
-from backend.infrastructure.docx_analyzer import DocxAnalyzer
-
-docx = DocxAnalyzer()
-# semantic_adapter — реализация SemanticService из команды смыслового анализа.
-analyzer = CombinedAnalyzer(
-    docx, docx, semantic_adapter,
-    {DocumentProfile.USER_GUIDE: frozenset({"R06"})},
-)
-app = create_app(analyzer=analyzer)
+```powershell
+$env:OLLAMA_NO_CLOUD = '1'
+ollama serve
 ```
 
-Адаптер должен работать в отдельном процессе Windows (`spawn`). Неизвестный ID правила или ошибка порта оставляют программные замечания и делают отчёт частичным. По умолчанию выводится только результат программных правил текущего профиля. Транспорт, контракт уверенности, утверждённые смысловые правила и тестовый набор согласовываются с владельцем модели.
+В другом PowerShell загрузите веса модели и задайте настройки перед запуском API и обработчика. Для теста подойдёт обычный режим API без базы.
+
+```powershell
+ollama pull qwen2.5:1.5b
+$env:DOCCHECK_ENABLE_SEMANTIC = '1'
+$env:DOCCHECK_SEMANTIC_MODEL = 'qwen2.5:1.5b'
+```
+
+Для запроса модели используется только `127.0.0.1:11434`. Адаптер проверяет, что указанные веса присутствуют локально. Применяется CPU. `DOCCHECK_ENABLE_SEMANTIC=0` возвращает прежний набор проверок. Работа Ollama для запуска обычного сервиса не требуется. [Ollama Local FAQ](https://docs.ollama.com/faq).
+
+Код принимает только структурированный список с разрешённым ID, существующим якорем и буквальной цитатой из соответствующего абзаца. Поле `blockId` в отчёте привязывает замечание к абзацу в просмотрщике. Некорректный ответ, истечение времени или недоступность модели дают частичный отчёт с доступными программными замечаниями. Исходный документ правит автор.
+
+#### Повторяемые сценарии
+
+Из корня проекта создайте четыре синтетических файла.
+
+```powershell
+$samples = Join-Path $env:TEMP 'doccheck-semantic-fixtures'
+.\.venv\Scripts\python.exe -m backend.tests.rule_fixtures "$samples"
+```
+
+Загрузите каждый DOCX с типом «Руководство пользователя». С активным локальным агентом сравните подсветку слева и карточки справа с таблицей.
+
+| Файл | Текст или свойство | Ожидаемые замечания и якоря |
+| --- | --- | --- |
+| `semantic-tone.docx` | «Нажмите кнопку Сохранить» | R06 · `p1` |
+| `semantic-tautology.docx` | «формирование формы» | R08 · `p1` |
+| `semantic-neutral.docx` | «Следует открыть раздел» | пусто |
+| `semantic-mixed.docx` | Название объекта обычным шрифтом в первом абзаце, явная инструкция во втором | R01 · `p1` и R06 · `p2` |
+
+Повторите смешанный файл с выключенным агентом. Ожидается R01 на `p1`. При включённом агенте и остановленном Ollama тот же файл даёт R01 и частичный отчёт. Для ЧТЗ файл `tech-spec-findings.docx` с выключенным агентом даёт R02 на `t1-r1-c1` и R03 на `t1`.
+
+Автотесты `backend.tests.test_local_semantic` и `backend.tests.test_check_results` проверяют каталог, запрос, отказ при некорректном ответе и передачу якорей через загрузку и API с подменёнными ответами модели. С запущенной локальной Ollama все четыре загрузки также можно прогнать одной командой без подмены ответа.
+
+```powershell
+$env:DOCCHECK_LIVE_SEMANTIC_TEST = '1'
+.\.venv\Scripts\python.exe -m unittest backend.tests.test_check_results.CheckResultsTest.test_live_agent_uploads -v
+```
 
 ### Исправленная копия
 

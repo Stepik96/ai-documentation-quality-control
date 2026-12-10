@@ -58,7 +58,7 @@ def _cells(table, table_number):
             identifier = cell_id(table_number, row_number, column)
             cells.append(TableCell(identifier, cell.text))
             for paragraph in cell.paragraphs:
-                anchors[id(paragraph._p)] = identifier
+                anchors[paragraph._p] = identifier
         rows.append(tuple(cells))
     return tuple(rows), anchors
 
@@ -75,7 +75,7 @@ def project_document(document):
             role, level = _role(block)
             runs = _runs(block)
             blocks.append(DocumentBlock(identifier, "paragraph", role, block.text, level, runs))
-            anchors[id(block._p)] = identifier
+            anchors[block._p] = identifier
         elif isinstance(block, Table):
             table_number += 1
             identifier = table_id(table_number)

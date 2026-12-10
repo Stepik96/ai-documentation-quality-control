@@ -153,6 +153,6 @@ def check_object_bold(document, anchors=None):
         for match in OBJECT_PATTERN.finditer("".join(text)):
             if not all(formatting[match.start():match.end()]):
                 findings.append(object_bold_finding(
-                    f"Абзац {number}", match[0], (anchors or {}).get(id(paragraph._p), ""),
+                    f"Абзац {number}", match[0], (anchors or {}).get(paragraph._p, ""),
                 ))
     return findings
