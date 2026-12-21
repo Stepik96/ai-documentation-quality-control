@@ -54,7 +54,7 @@ export async function waitForResult(
     const check = await readCheck<CheckStatus>(path, signal);
     switch (check.status) {
       case "completed":
-        return readCheck<CheckResult>(`${path}/result`, signal);
+        return readCheck<CheckResult>(`${path}/result?review=1`, signal);
       case "failed":
         throw new Error(check.error?.message ?? "Не удалось проверить документ.");
       case "queued":
