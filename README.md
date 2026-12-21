@@ -1,5 +1,8 @@
 # ai-documentation-quality-control
 
+[Редактирование DOCX и повторная проверка](docs/developers/review-editor.md) · [Охват R01–R41 и настройки](docs/developers/review-rules.md)
+
+
 [Руководство по запуску и устройству бэкенда](docs/developers/backend-service.md) охватывает режим с учётными записями, SQLite и отдельным обработчиком. Команды ниже запускают совместимый демонстрационный режим.
 
 [Каталог правил Style Guide](docs/ml/documentation-rules.md) содержит паспорта, области применения и примеры. Подключение R06 и R08 и повторяемые сценарии описаны в [инструкции для локального агента](docs/developers/backend-service.md#подключение-смысловых-проверок).

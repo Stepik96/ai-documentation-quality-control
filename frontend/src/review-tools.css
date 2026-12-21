@@ -1,0 +1,39 @@
+.copy-tools fieldset, .edit-row, .edit-row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.copy-tools fieldset { padding: 12px 0; border: 0; margin: 0; }
+.copy-tools legend, .manual-review, .copy-tools small, .edit-row {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.copy-tools small, .manual-review { color: var(--muted); }
+.copy-tools label { cursor: pointer; font-size: 14px; }
+.copy-tools input { accent-color: var(--blue); }
+.copy-tools button, .edit-row button, .edit-row input {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.copy-tools button, .edit-row button, .manual-review summary { cursor: pointer; }
+.copy-tools button:enabled:hover, .edit-row button:hover, .edit-row input:focus { border-color: var(--blue); }
+.copy-tools button:first-of-type:enabled { background: #3457d4; color: white; }
+.copy-tools button:disabled { opacity: .5; cursor: default; }
+.edit-row label, .edit-row input { flex: 1 1 220px; min-width: 0; }
+.sheet ins { background: #cef3dd; text-decoration: none; }
+.sheet [data-anchor]:hover { outline: 1px dashed #847763; cursor: pointer; }
+.sheet [data-anchor] { overflow-wrap: anywhere; }
+.manual-review ul { max-height: 180px; overflow: auto; }
+.review .sheet-scroll, .review .annotation-pane { max-height: max(320px, 55vh); }
+.review-topline h2 { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .review .annotation-pane { max-height: 32vh; }
+  .review .sheet-scroll { max-height: 44vh; }
+  .review-topline { flex-wrap: wrap; }
+}

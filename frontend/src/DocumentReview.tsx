@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import type { CheckFinding, DocumentBlock } from "./api/results";
 
-type Props = {
-  fileName: string;
+import { ReviewTools, type Source } from "./ReviewTools";
+import "./review-tools.css";
+
+type Props = Source & {
   scope: string;
   findings: CheckFinding[];
   blocks: DocumentBlock[];
@@ -11,22 +13,38 @@ type Props = {
   onNew: () => void;
 };
 
-export function DocumentReview({ fileName, scope, findings, blocks, unchecked, onNew }: Props) {
+export function DocumentReview({ scope, findings, blocks, unchecked, onNew, ...source }: Props) {
+  const { fileName } = source;
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const [target, setTarget] = useState(findings[0]?.blockId ?? "");
+  const [jump, setJump] = useState(0);
+  const panel = useRef<HTMLElement>(null);
+  const original = blocks.flatMap(b => b.kind === "table" ? b.rows.flat() : [b])
+    .find(item => item.id === target)?.text;
   const [selected, setSelected] = useState(0);
   const sheetRef = useRef<HTMLDivElement>(null);
   const active = findings[selected];
 
   useEffect(() => {
-    const anchor = active?.blockId;
+    if (!jump) return;
+    const anchor = target;
     if (!anchor || typeof CSS === "undefined" || !CSS.escape) return;
     sheetRef.current
       ?.querySelector(`[data-anchor="${CSS.escape(anchor)}"]`)
-      ?.scrollIntoView({ block: "nearest" });
-  }, [active]);
+      ?.scrollIntoView({ block: "center" });
+    panel.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [jump, target]);
+
+  function go(index: number) {
+    setSelected(index);
+    setTarget(findings[index]?.blockId ?? "");
+    setJump(n => n + 1);
+  }
 
   function selectAnchor(anchor: string) {
     const index = findings.findIndex((finding) => finding.blockId === anchor);
-    if (index >= 0) setSelected(index);
+    setSelected(index);
+    setTarget(anchor);
   }
 
   return (
@@ -37,19 +55,37 @@ export function DocumentReview({ fileName, scope, findings, blocks, unchecked, o
           <h2>{fileName}</h2>
           <p>{scope} · замечаний: {findings.length}</p>
         </div>
-        <button className="text-button" onClick={onNew}>
+        <button className="text-button" onClick={() => {
+          if (!Object.keys(edits).length || window.confirm("Закрыть документ и сбросить правки?")) onNew();
+        }}>
           <Plus size={15} />
           Новый документ
         </button>
       </div>
-      {unchecked.length > 0 && (
-        <div className="partial-notice">
-          <div>
-            <strong>Частичный результат</strong>
-            <ul>{unchecked.map((item) => <li key={item}>{item}</li>)}</ul>
-          </div>
-        </div>
-      )}
+      <ReviewTools {...source} edits={edits} reset={() => setEdits({})} />
+      {unchecked.length > 0 && <details className="manual-review">
+        <summary>Требуется ручная проверка · {unchecked.length}</summary>
+        <ul>{unchecked.map((item, i) => <li key={i}>{item}</li>)}</ul>
+      </details>}
+      <div className="edit-row">
+        {!!findings.length && <>
+          <button aria-label="Предыдущее замечание" onClick={() => go(selected <= 0 ? findings.length - 1 : selected - 1)}>←</button>
+          <span>{selected + 1} / {findings.length}</span>
+          <button aria-label="Следующее замечание" onClick={() => go((selected + 1) % findings.length)}>→</button>
+        </>}
+        {original !== undefined && <label>Текст · {target}
+          <input maxLength={20000} value={edits[target] ?? original} onChange={e => {
+            const next = { ...edits, [target]: e.target.value };
+            if (next[target] === original) delete next[target];
+            setEdits(next);
+          }} />
+        </label>}
+        {edits[target] !== undefined && <button onClick={() => {
+          const next = {...edits};
+          delete next[target];
+          setEdits(next);
+        }}>Отменить правку</button>}
+      </div>
       <div className="review-panes">
         <div className="sheet-scroll" ref={sheetRef}>
           <article className="sheet" aria-label="Текст документа">
@@ -58,13 +94,14 @@ export function DocumentReview({ fileName, scope, findings, blocks, unchecked, o
                 key={block.id}
                 block={block}
                 findings={findings}
-                activeId={active?.blockId ?? ""}
+                edits={edits}
+                activeId={target || active?.blockId || ""}
                 onSelect={selectAnchor}
               />
             ))}
           </article>
         </div>
-        <aside className="annotation-pane" aria-label="Замечания к документу">
+        <aside ref={panel} className="annotation-pane" aria-label="Замечания к документу">
           {findings.length === 0 ? (
             <p className="annotation-empty">В документе нет замечаний по правилам выбранного профиля.</p>
           ) : findings.map((finding, index) => (
@@ -72,9 +109,9 @@ export function DocumentReview({ fileName, scope, findings, blocks, unchecked, o
               key={`${finding.ruleId}-${finding.blockId}-${index}`}
               className={`annotation ${index === selected ? "is-selected" : ""}`}
               aria-pressed={index === selected}
-              onClick={() => setSelected(index)}
+              onClick={() => go(index)}
             >
-              <span>{finding.ruleId} · {finding.location}</span>
+              <span>{finding.ruleId} · {finding.location} · {finding.category}</span>
               <strong>{finding.problem}</strong>
               {index === selected && (
                 <>
@@ -91,8 +128,9 @@ export function DocumentReview({ fileName, scope, findings, blocks, unchecked, o
 }
 
 function SheetBlock({
-  block, findings, activeId, onSelect,
+  block, findings, activeId, onSelect, edits,
 }: {
+  edits: Record<string, string>;
   block: DocumentBlock;
   findings: CheckFinding[];
   activeId: string;
@@ -116,12 +154,12 @@ function SheetBlock({
                     key={cell.id}
                     data-anchor={cell.id}
                     className={markClass(marked, activeId === cell.id)}
-                    onClick={marked ? (event) => {
+                    onClick={(event) => {
                       event.stopPropagation();
                       onSelect(cell.id);
-                    } : undefined}
+                    }}
                   >
-                    {cell.text}
+                    {edits[cell.id] !== undefined ? <ins>{edits[cell.id]}</ins> : cell.text}
                   </td>
                 );
               })}
@@ -134,20 +172,20 @@ function SheetBlock({
 
   const marked = findings.some((finding) => finding.blockId === block.id);
   const className = `sheet-${block.role} sheet-l${block.level} ${markClass(marked, activeId === block.id)}`;
-  const content = block.runs.length > 0
+  const content = edits[block.id] !== undefined ? <ins>{edits[block.id]}</ins> : block.runs.length > 0
     ? block.runs.map((run, index) => run.bold
       ? <strong key={index}>{run.text}</strong>
       : <span key={index}>{run.text}</span>)
     : block.text || "\u00a0";
   if (block.role === "heading") {
     return (
-      <h3 data-anchor={block.id} className={className} onClick={marked ? () => onSelect(block.id) : undefined}>
+      <h3 data-anchor={block.id} className={className} onClick={() => onSelect(block.id)}>
         {content}
       </h3>
     );
   }
   return (
-    <p data-anchor={block.id} className={className} onClick={marked ? () => onSelect(block.id) : undefined}>
+    <p data-anchor={block.id} className={className} onClick={() => onSelect(block.id)}>
       {content}
     </p>
   );

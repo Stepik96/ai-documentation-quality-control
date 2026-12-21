@@ -103,7 +103,7 @@ function App() {
   const [scenario, setScenario] = useState<Scenario>("findings");
   const [report, setReport] = useState<DemoReport | null>(null);
   const [checkResult, setCheckResult] = useState<(CheckResult & { fileName: string }) | null>(null);
-  const [profile, setProfile] = useState<DocumentProfile>("heading-demo");
+  const [profile, setProfile] = useState<DocumentProfile>("tech-spec");
   const [activeId, setActiveId] = useState("");
   const [copied, setCopied] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
@@ -356,6 +356,10 @@ function App() {
             </div>
             {isReport && checkResult ? (
               <DocumentReview
+                key={checkResult.checkId}
+                checkId={checkResult.checkId}
+                profile={checkResult.profile}
+                onReviewed={(result, fileName) => setCheckResult({ ...result, fileName })}
                 fileName={checkResult.fileName}
                 scope={CHECK_PROFILES[checkResult.profile]}
                 findings={checkResult.findings}
