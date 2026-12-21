@@ -2,7 +2,9 @@ from concurrent.futures import ThreadPoolExecutor
 from os import environ
 from pathlib import Path
 
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, request, session, Response
+from backend.infrastructure.review_rules import extended
+from backend.infrastructure.review_copy import make_copy
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge
 
 from backend.core.process_check import DocumentAnalyzer, ProcessCheck
@@ -75,10 +77,26 @@ def create_app(
             process = ProcessCheck(store, analyzer)
             executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="docx-check")
 
-        def get_check(check_id):
+        def get_check(check_id, source=False):
             if persistent is not None:
-                return persistent.get_owned(check_id, session["owner"])
+                return persistent.get_owned(check_id, session["owner"], include_source=source)
             return store.get(check_id)
+
+        @app.post("/api/v1/checks/<check_id>/copy")
+        def export_copy(check_id):
+            check = get_check(check_id, True)
+            if check is None:
+                return error_response(404, "CHECK_NOT_FOUND", "Проверка не найдена.")
+            if check.result is None:
+                return error_response(409, "CHECK_NOT_READY", "Нет готового отчёта.")
+            try:
+                data, paragraphs, runs = make_copy(check.document, request.get_json(silent=True))
+            except ValueError as exc:
+                return error_response(422, "INVALID_EDIT", str(exc) or "Проверьте параметры копии.")
+            return Response(data, mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                            headers={"Content-Disposition": "attachment; filename=review.docx",
+                                     "Cache-Control": "no-store", "X-Aligned": str(paragraphs),
+                                     "X-Resized": str(runs)})
 
         @app.get("/api/v1/checks/<check_id>")
         def status(check_id):
@@ -92,7 +110,8 @@ def create_app(
 
         @app.get("/api/v1/checks/<check_id>/result")
         def report(check_id):
-            check = get_check(check_id)
+            review = request.args.get("review") == "1"
+            check = get_check(check_id, review)
             if check is None:
                 return error_response(404, "CHECK_NOT_FOUND", "Проверка не найдена.")
             if check.status == CheckStatus.FAILED:
@@ -100,6 +119,8 @@ def create_app(
             result = check.result
             if result is None:
                 return error_response(409, "CHECK_NOT_READY", "Проверка ещё не завершилась.")
+            if review:
+                result = extended(check.document, result)
             findings = [
                 {
                     "location": finding.location,
