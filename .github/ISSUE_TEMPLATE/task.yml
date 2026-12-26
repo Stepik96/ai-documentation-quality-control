@@ -1,0 +1,22 @@
+name: Задача
+description: Работа с артефактом на выходе
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что сделать
+      description: Результат, понятный тому, кто не видел обсуждения
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Готово, когда
+      description: Чек-лист проверяемых пунктов — какой артефакт появится и как поймём, что задача закрыта
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Ссылки
