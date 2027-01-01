@@ -20,6 +20,7 @@ from backend.infrastructure.check_repository import InMemoryCheckRepository
 from backend.infrastructure.docx import DocxInspector
 from backend.infrastructure.docx_analyzer import DocxAnalyzer
 from backend.infrastructure.docx_correction import CorrectingAnalyzer
+from backend.infrastructure.language_rules import LanguageAnalyzer, RULES, VERSION
 from backend.infrastructure.local_semantic import DEFAULT_MODEL, LocalSemanticService, OllamaClient
 from backend.infrastructure.sqlite_store import SQLiteStore
 from backend.service import configure_service, error_response
@@ -41,17 +42,25 @@ def create_app(
         if analyzer is None:
             docx = DocxAnalyzer()
             analyzer = docx
-            if environ.get("DOCCHECK_ENABLE_SEMANTIC") == "1":
+            use_model = environ.get("DOCCHECK_ENABLE_SEMANTIC") == "1"
+            use_local = environ.get("DOCCHECK_ENABLE_LOCAL_RULES") == "1"
+            if use_model or use_local:
                 catalog = load_catalog()
                 semantic_version = catalog.version
                 semantic_profiles = {
                     profile: frozenset(catalog.agent_rules(profile)) for profile in PROFILES
                 }
+            if use_model:
                 model = OllamaClient(environ.get("DOCCHECK_SEMANTIC_MODEL", DEFAULT_MODEL))
                 analyzer = CombinedAnalyzer(
                     docx, docx, LocalSemanticService(catalog, model), semantic_profiles,
                     catalog_version=semantic_version,
                 )
+            if use_local:
+                analyzer = LanguageAnalyzer(analyzer, catalog)
+                semantic_version = f"{catalog.version}+{VERSION}"
+                if not use_model:
+                    semantic_profiles = {key: ids & RULES for key, ids in semantic_profiles.items()}
         database = environ.get("DOCCHECK_DB")
         if database:
             secret = environ.get("DOCCHECK_SECRET_KEY", "")
