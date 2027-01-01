@@ -1,0 +1,1031 @@
+{
+  "sample": "2027-01-01.1",
+  "catalog": "2026-12-10.1",
+  "ollama": "0.40.26",
+  "model": "qwen2.5:1.5b@65ec06548149",
+  "rows": [
+    {
+      "id": "T1",
+      "profile": "tech-spec",
+      "expected": [],
+      "off": {
+        "ms": 125.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 8188.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "T2",
+      "profile": "tech-spec",
+      "expected": [
+        "R02:t1-r1-c1"
+      ],
+      "off": {
+        "ms": 16.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1"
+        ],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1"
+        ],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 266.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1"
+        ],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [
+          "R02:t1-r1-c1"
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "T3",
+      "profile": "tech-spec",
+      "expected": [
+        "R03:t1"
+      ],
+      "off": {
+        "ms": 31.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 422.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 234.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [
+          "R03:t1"
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "T4",
+      "profile": "tech-spec",
+      "expected": [
+        "R02:t1-r1-c1",
+        "R03:t1"
+      ],
+      "off": {
+        "ms": 47.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1",
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1",
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 297.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R02:t1-r1-c1",
+          "R03:t1"
+        ],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 250.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [
+          "R02:t1-r1-c1",
+          "R03:t1"
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "G1",
+      "profile": "user-guide",
+      "expected": [
+        "R06:p1"
+      ],
+      "off": {
+        "ms": 32.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 812.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 250.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "G2",
+      "profile": "user-guide",
+      "expected": [
+        "R01:p1",
+        "R06:p1"
+      ],
+      "off": {
+        "ms": 31.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 141.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Откройте» (правила v3).",
+            "Проверить безличную форму «следует открыть» с сохранением смысла."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 313.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [
+          "R01:p1"
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S1",
+      "profile": "user-guide",
+      "expected": [
+        "R06:p1"
+      ],
+      "off": {
+        "ms": 32.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 109.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 344.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 265.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S2",
+      "profile": "user-guide",
+      "expected": [
+        "R08:p1"
+      ],
+      "off": {
+        "ms": 47.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «формирование формы» (правила v3).",
+            "Возможна тавтология. Проверить термин и смысл операции."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 94.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «формирование формы» (правила v3).",
+            "Возможна тавтология. Проверить термин и смысл операции."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 390.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «формирование формы» (правила v3).",
+            "Возможна тавтология. Проверить термин и смысл операции."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 266.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S3",
+      "profile": "user-guide",
+      "expected": [],
+      "off": {
+        "ms": 62.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 110.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 359.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S4",
+      "profile": "user-guide",
+      "expected": [
+        "R01:p1",
+        "R06:p2"
+      ],
+      "off": {
+        "ms": 31.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p2"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 141.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p2"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 641.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R01:p1",
+          "R06:p2"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Нажмите» (правила v3).",
+            "Проверить безличную форму «следует нажать» с сохранением смысла."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 312.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [
+          "R01:p1"
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S5",
+      "profile": "user-guide",
+      "expected": [],
+      "off": {
+        "ms": 31.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 141.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 500.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S6",
+      "profile": "tech-spec",
+      "expected": [],
+      "off": {
+        "ms": 47.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 735.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 312.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S7",
+      "profile": "user-guide",
+      "expected": [
+        "R06:p1"
+      ],
+      "off": {
+        "ms": 32.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «проверьте» (правила v3).",
+            "Проверить безличную форму «следует проверить» с сохранением смысла."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 109.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «проверьте» (правила v3).",
+            "Проверить безличную форму «следует проверить» с сохранением смысла."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 750.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «проверьте» (правила v3).",
+            "Проверить безличную форму «следует проверить» с сохранением смысла."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 297.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S8",
+      "profile": "user-guide",
+      "expected": [],
+      "off": {
+        "ms": 62.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 2500.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка завершилась частично: локальная модель недоступна или вернула некорректный ответ."
+        ],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S9",
+      "profile": "tech-spec",
+      "expected": [
+        "R08:p1"
+      ],
+      "off": {
+        "ms": 47.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «в в» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 110.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «в в» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 734.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «в в» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 281.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S10",
+      "profile": "tech-spec",
+      "expected": [],
+      "off": {
+        "ms": 47.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 110.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 422.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 312.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S11",
+      "profile": "user-guide",
+      "expected": [],
+      "off": {
+        "ms": 31.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "on": {
+        "ms": 766.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [],
+        "suggestions": []
+      },
+      "agent": {
+        "ms": 312.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    },
+    {
+      "id": "S12",
+      "profile": "user-guide",
+      "expected": [
+        "R06:p1",
+        "R08:p1"
+      ],
+      "off": {
+        "ms": 46.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1",
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Выберите» (правила v3).",
+            "Проверить безличную форму «следует выбрать» с сохранением смысла."
+          ],
+          [
+            "Проверить «строку строку» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "missing": {
+        "ms": 125.0,
+        "status": "partial",
+        "unchecked": [
+          "Смысловая проверка недоступна."
+        ],
+        "model": null,
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1",
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Выберите» (правила v3).",
+            "Проверить безличную форму «следует выбрать» с сохранением смысла."
+          ],
+          [
+            "Проверить «строку строку» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "on": {
+        "ms": 422.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1+local-rules-v3",
+        "actual": [
+          "R06:p1",
+          "R08:p1"
+        ],
+        "suggestions": [
+          [
+            "Проверить «Выберите» (правила v3).",
+            "Проверить безличную форму «следует выбрать» с сохранением смысла."
+          ],
+          [
+            "Проверить «строку строку» (правила v3).",
+            "Проверить, можно ли оставить одно вхождение слова."
+          ]
+        ]
+      },
+      "agent": {
+        "ms": 282.0,
+        "status": "complete",
+        "unchecked": [],
+        "model": "qwen2.5:1.5b@65ec06548149",
+        "rules": "2026-12-10.1",
+        "actual": [],
+        "suggestions": []
+      }
+    }
+  ]
+}
